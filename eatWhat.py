@@ -132,12 +132,21 @@ def reverse_geocode_area(lat: float, lng: float) -> str:
     locality = ""
     try:
         resp = requests.get(
-            "https://bigdatacloud.net",
+            "https://api.bigdatacloud.net/data/reverse-geocode-client",
             params={"latitude": lat, "longitude": lng, "localityLanguage": "zh"},
+            headers={"Accept": "application/json", "User-Agent": "EatWhatBot/1.0"},
             timeout=10,
         )
         resp.raise_for_status()
-        data = resp.json()
+        try:
+            data = resp.json()
+        except requests.exceptions.JSONDecodeError:
+            logger.warning(
+                "Reverse geocoder returned non-JSON (HTTP %s, content-type=%r)",
+                resp.status_code,
+                resp.headers.get("Content-Type", ""),
+            )
+            data = {}
         locality_info = data.get("localityInfo") or {}
         administrative = locality_info.get("administrative") or []
         administrative_name = (
