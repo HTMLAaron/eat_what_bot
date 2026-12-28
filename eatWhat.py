@@ -914,28 +914,36 @@ def build_question_panel(prefs: dict) -> tuple[str, InlineKeyboardMarkup]:
     elif step == "want":
         selected = prefs["want_selected"]
         text = f"{progress}\n🍜 第 3 步：想食咩？\n目前：{'、'.join(selected)}"
-        rows.extend(
-            [
+        chunk = []
+        for tag in WANT_TAGS:
+            chunk.append(
                 InlineKeyboardButton(
                     ("✓ " if tag in selected else "") + tag,
                     callback_data=f"q_answer:want:{tag}",
                 )
-            ]
-            for tag in WANT_TAGS
-        )
+            )
+            if len(chunk) == 2:
+                rows.append(chunk)
+                chunk = []
+        if chunk:
+            rows.append(chunk)
         rows.append([InlineKeyboardButton("下一題 ➡️", callback_data="q_done")])
     elif step == "avoid":
         selected = prefs["avoid_selected"]
         text = f"{progress}\n🚫 第 4 步：唔想食咩？\n目前排除：{'、'.join(selected) if selected else '無'}"
-        rows.extend(
-            [
+        chunk = []
+        for tag in AVOID_TAGS:
+            chunk.append(
                 InlineKeyboardButton(
                     ("✕ " if tag in selected else "") + tag,
                     callback_data=f"q_answer:avoid:{tag}",
                 )
-            ]
-            for tag in AVOID_TAGS
-        )
+            )
+            if len(chunk) == 2:
+                rows.append(chunk)
+                chunk = []
+        if chunk:
+            rows.append(chunk)
         rows.append([InlineKeyboardButton("無任何排除 ✅", callback_data="q_answer:avoid_clear"), InlineKeyboardButton("下一題 ➡️", callback_data="q_done")])
     elif step == "party":
         text = f"{progress}\n👥 第 5 步：幾多人食？"
